@@ -17,7 +17,7 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", "1.2.2"..<"1.6.0")
+        .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", "1.2.2"..<"2.0.0")
     ],
     targets: [
         .target(
