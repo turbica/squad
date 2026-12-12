@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
+
+      - name: Run unit tests
+        run: swift test
+
+      - name: Build and bundle Squad.app
+        run: ./scripts/bundle.sh
+
+      - name: Run headless self-test
+        run: |
+          chmod +x build/Squad.app/Contents/MacOS/Squad
+          build/Squad.app/Contents/MacOS/Squad --self-test

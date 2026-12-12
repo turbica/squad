@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Squad — Native macOS Terminal Workspace for AI Coding Agents</title>
+  <meta name="description" content="Open-source native macOS terminal workspace for Claude Code, Antigravity, and Gemini CLI with project/agent grouping, live usage rings, Ghostty config, and a decoupled Services Manager." />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav-wrap">
+    <nav class="container nav">
+      <a class="brand" href="#">
+        <img src="assets/icon.png" alt="Squad logo" />
+        <span>Squad</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#services">Services</a>
+        <a href="#config">Ghostty Config</a>
+        <a href="#install">Install</a>
+      </div>
+
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="https://github.com/turbica/squad" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/turbica/squad/releases" target="_blank" rel="noreferrer">Download</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="hero-badge">
+        <span class="hero-dot"></span>
+        <span>Open Source · MIT License · Native macOS 15+ · Zero Telemetry</span>
+      </div>
+
+      <h1>
+        One native macOS workspace for
+        <span class="gradient-text">every AI agent</span> &amp; server.
+      </h1>
+
+      <p class="hero-sub">
+        Built in pure SwiftUI, AppKit, and SwiftTerm. Organize agent sessions by project and state, watch real quota rings, run project servers independently, and reuse your Ghostty config.
+      </p>
+
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="https://github.com/turbica/squad/releases" target="_blank" rel="noreferrer">Download Squad.app</a>
+        <a class="btn btn-secondary" href="https://github.com/turbica/squad" target="_blank" rel="noreferrer">Star on GitHub</a>
+      </div>
+
+      <div class="cli-pill">
+        <code id="hero-cmd">git clone https://github.com/turbica/squad.git &amp;&amp; cd squad &amp;&amp; ./scripts/bundle.sh</code>
+        <button class="copy-btn" data-copy="#hero-cmd">Copy</button>
+      </div>
+    </section>
+
+    <section class="showcase-section container">
+      <div class="showcase-controls">
+        <div class="segmented" role="tablist" aria-label="Workspace preview mode">
+          <button class="seg-btn active" data-view-target="workspace">Agent Workspace</button>
+          <button class="seg-btn" data-view-target="services">Services Manager (⌘⇧S)</button>
+        </div>
+
+        <div class="theme-pills">
+          <span>Preview theme:</span>
+          <button class="theme-chip active" data-theme-target="mocha">Catppuccin Mocha</button>
+          <button class="theme-chip" data-theme-target="latte">Catppuccin Latte</button>
+          <button class="theme-chip" data-theme-target="tokyo">Tokyo Night</button>
+        </div>
+      </div>
+
+      <div class="mac-window" id="mac-window" data-mock-theme="mocha">
+        <!-- Left Sidebar -->
+        <aside class="win-sidebar">
+          <div class="win-titlebar">
+            <div class="traffic-lights">
+              <span class="tl tl-r"></span>
+              <span class="tl tl-y"></span>
+              <span class="tl tl-g"></span>
+            </div>
+            <div class="win-brand">
+              <img src="assets/icon.png" alt="" />
+              <span>Squad</span>
+            </div>
+          </div>
+
+          <div class="launch-strip">
+            <div class="launch-btn launch-claude">Claude</div>
+            <div class="launch-btn launch-agy">Antigravity</div>
+            <div class="launch-btn launch-more">▾</div>
+          </div>
+
+          <div class="sb-tree">
+            <div class="sb-group-hdr">
+              <span>▾ squad-app</span>
+              <span class="pill-muted">3</span>
+            </div>
+            <div class="sb-sub-hdr">
+              <span class="dot dot-wait"></span>
+              <span>Waiting (1)</span>
+            </div>
+            <div class="sb-tab active">
+              <div class="sb-tab-left">
+                <span class="dot dot-wait"></span>
+                <span class="sb-tab-name">Claude Code</span>
+              </div>
+              <span class="mini-tag">CLAUDE</span>
+            </div>
+
+            <div class="sb-sub-hdr">
+              <span class="dot dot-run"></span>
+              <span>Running (2)</span>
+            </div>
+            <div class="sb-tab">
+              <div class="sb-tab-left">
+                <span class="dot dot-run"></span>
+                <span class="sb-tab-name">Antigravity CLI</span>
+              </div>
+              <span class="mini-tag">AGY</span>
+            </div>
+            <div class="sb-tab">
+              <div class="sb-tab-left">
+                <span class="dot dot-idle"></span>
+                <span class="sb-tab-name">zsh · main</span>
+              </div>
+              <span class="mini-tag srv-tag">▶ 1</span>
+            </div>
+
+            <div class="sb-group-hdr" style="margin-top: 8px;">
+              <span>▾ creators-api</span>
+              <span class="pill-muted">1</span>
+            </div>
+            <div class="sb-tab">
+              <div class="sb-tab-left">
+                <span class="dot dot-run"></span>
+                <span class="sb-tab-name">Refactor Auth</span>
+              </div>
+              <span class="mini-tag srv-tag">▶ 2</span>
+            </div>
+          </div>
+
+          <div class="sb-footer">
+            <div class="rings-row">
+              <div class="ring ring-claude" title="Hover for live metrics">
+                <div class="ring-inner">C</div>
+                <div class="ring-hud">
+                  <strong>Claude Code · Pro</strong>
+                  <div class="hud-row">
+                    <div class="hud-labels"><span>5h Window</span><span>24%</span></div>
+                    <div class="hud-bar"><div class="hud-fill" style="width:24%;background:#e07a5f;"></div></div>
+                  </div>
+                  <div class="hud-row">
+                    <div class="hud-labels"><span>7d Window</span><span>18%</span></div>
+                    <div class="hud-bar"><div class="hud-fill" style="width:18%;background:#e07a5f;"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ring ring-gemini" title="Hover for live metrics">
+                <div class="ring-inner">A</div>
+                <div class="ring-hud">
+                  <strong>Antigravity · Google AI Pro</strong>
+                  <div class="hud-row">
+                    <div class="hud-labels"><span>Gemini Pro</span><span>12%</span></div>
+                    <div class="hud-bar"><div class="hud-fill" style="width:12%;"></div></div>
+                  </div>
+                  <div class="hud-row">
+                    <div class="hud-labels"><span>Claude / GPT Pool</span><span>19%</span></div>
+                    <div class="hud-bar"><div class="hud-fill" style="width:19%;"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sb-footer-icons">
+              <span class="icon-pill">⫘ 3</span>
+              <span>⌘</span>
+              <span>⚙</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Panel -->
+        <section class="win-main">
+          <div class="win-toolbar">
+            <div class="win-path">
+              <span>~/Develop/squad</span>
+              <span class="pill-muted">main *2</span>
+              <span class="pill-amber">● Waiting Input</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill-green">● :5173</span>
+              <span class="pill-muted">⫘ 3</span>
+              <span class="pill-muted">⌘D</span>
+              <span class="pill-muted">⌘⇧F</span>
+            </div>
+          </div>
+
+          <!-- Interactive View 1: Agent Workspace -->
+          <div class="mock-view active" id="view-workspace">
+            <div class="workspace-body">
+              <div class="term-splits">
+                <div class="term-pane">
+                  <div class="pane-hdr">
+                    <span><strong class="t-coral">● Claude Code v2.1</strong> · CLAUDE_CODE_NO_FLICKER=1</span>
+                    <span>⌘⇧↩ Zoom</span>
+                  </div>
+                  <div><span class="t-coral">❯</span> Edited <span class="t-accent">ProjectRunnerManager.swift</span> &amp; <span class="t-accent">ServicesDashboardView.swift</span></div>
+                  <div class="t-muted">  ✔ swift test --disable-sandbox (34 tests passed in 0.55s)</div>
+                  <div class="t-muted">  ✔ scripts/bundle.sh — valid on disk</div>
+                  <div style="margin-top:8px;"><span class="t-amber">?</span> Ready to commit changes and push tag <code>v1.0.0</code>? <span class="t-muted">[y/N]</span></div>
+                </div>
+
+                <div class="term-pane">
+                  <div class="pane-hdr">
+                    <span><strong class="t-accent">● Antigravity CLI</strong> · Full-screen alt buffer</span>
+                    <span>SGR Mouse + CSI T Fixed</span>
+                  </div>
+                  <div><span class="t-green">●</span> Scanned <code>creators-api</code> workspace — 2 services detected</div>
+                  <div class="t-muted">  ├─ <code>./mvnw spring-boot:run</code> (:8080)</div>
+                  <div class="t-muted">  └─ <code>pnpm run dev</code> (:5173)</div>
+                  <div style="margin-top:8px;"><span class="t-accent">❯</span> Waiting for next prompt…</div>
+                </div>
+              </div>
+
+              <aside class="win-inspector">
+                <div class="insp-hdr">📁 squad</div>
+                <div class="tree-row"><span>▾ sources/</span><span class="t-amber">M</span></div>
+                <div class="tree-row"><span>  ▾ squad_core/</span><span></span></div>
+                <div class="tree-row sel"><span>    ProjectRunnerManager.swift</span><span class="t-green">+</span></div>
+                <div class="tree-row"><span>    UsageMetricsService.swift</span><span></span></div>
+                <div class="tree-row"><span>  ▾ squad/views/</span><span></span></div>
+                <div class="tree-row"><span>    ServicesDashboardView.swift</span><span class="t-green">+</span></div>
+                <div class="tree-row"><span>    SidebarView.swift</span><span class="t-amber">M</span></div>
+                <div class="tree-row"><span>▾ scripts/</span><span></span></div>
+                <div class="tree-row"><span>  bundle.sh</span><span class="t-amber">M</span></div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- Interactive View 2: Services Manager -->
+          <div class="mock-view" id="view-services">
+            <div class="services-body">
+              <div class="srv-list">
+                <div class="insp-hdr" style="padding:0 4px;">ALL PROJECTS · 3 RUNNING</div>
+                <div class="srv-card sel">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>● Frontend Vite</strong>
+                    <span class="t-green">:5173</span>
+                  </div>
+                  <div class="t-muted" style="font-family:var(--font-mono);font-size:10px;margin-top:2px;">pnpm run dev · PID 48120</div>
+                </div>
+
+                <div class="srv-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>● Spring Boot API</strong>
+                    <span class="t-green">:8080</span>
+                  </div>
+                  <div class="t-muted" style="font-family:var(--font-mono);font-size:10px;margin-top:2px;">./mvnw spring-boot:run · PID 48204</div>
+                </div>
+
+                <div class="srv-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>● Postgres &amp; Redis</strong>
+                    <span class="t-green">:5432</span>
+                  </div>
+                  <div class="t-muted" style="font-family:var(--font-mono);font-size:10px;margin-top:2px;">docker compose up · PID 47910</div>
+                </div>
+              </div>
+
+              <div class="srv-console">
+                <div class="srv-meta">
+                  <div>
+                    <strong>Frontend Vite</strong>
+                    <span class="pill-green">Running</span>
+                    <span class="pill-muted">PID 48120</span>
+                    <span class="pill-muted">14m 22s</span>
+                  </div>
+                  <div class="srv-btns">
+                    <span class="mini-act">↻ Restart</span>
+                    <span class="mini-act stop">■ Stop</span>
+                    <span class="mini-act kill">⚡ Force Kill</span>
+                    <span class="mini-act">✎ Edit</span>
+                  </div>
+                </div>
+
+                <div class="log-lines">
+                  <div class="log-ln"><span class="ln-num">1</span><span class="t-accent">$ pnpm run dev</span></div>
+                  <div class="log-ln"><span class="ln-num">2</span><span>VITE v6.2.1 ready in 118 ms</span></div>
+                  <div class="log-ln"><span class="ln-num">3</span><span class="t-green">➜ Local: http://localhost:5173/</span></div>
+                  <div class="log-ln"><span class="ln-num">4</span><span class="t-amber">WARN: proxy /api forwarded to localhost:8080</span></div>
+                  <div class="log-ln"><span class="ln-num">5</span><span>hmr update /src/components/Dashboard.tsx</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="section container" id="features">
+      <div class="section-head">
+        <div class="eyebrow">Built for Parallel Agent Workflows</div>
+        <h2>Focused ergonomics, zero Electron bloat.</h2>
+        <p>Everything you need to run 5 AI coding agents and local dev servers without losing context or burning RAM.</p>
+      </div>
+
+      <div class="bento">
+        <article class="card">
+          <div class="card-icon">⊞</div>
+          <h3>Nestable Project &amp; State Sidebar</h3>
+          <p>Group terminals by Project ▸ Agent State or State ▸ Project. Filter Waiting or Running agents and jump directly with <code>⌘⇧A</code>.</p>
+        </article>
+
+        <article class="card" id="services">
+          <div class="card-icon green">▶</div>
+          <h3>Decoupled Services Manager</h3>
+          <p>Auto-detects Node, Maven, Gradle, Swift, Rust, Flutter, Django, Make, and Docker. Manage all servers with <code>⌘⇧S</code>, live ports, and <code>SIGKILL</code> process-group control.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon coral">◎</div>
+          <h3>Live Usage Rings &amp; Quick Launch</h3>
+          <p>Compact Claude &amp; Gemini quota rings sit in your sidebar footer. Hover to inspect 5h/7d buckets and launch fresh agent tabs in one click.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">⌘</div>
+          <h3>Ghostty Config &amp; Themes</h3>
+          <p>Reads <code>~/.config/squad/config</code> in Ghostty syntax, imports <code>~/.config/ghostty/config</code> in one click, and ships 11 built-in themes.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon green">◫</div>
+          <h3>Full-Screen TUI &amp; Splits</h3>
+          <p>Native AppKit + SwiftTerm rendering with <code>CLAUDE_CODE_NO_FLICKER=1</code>, smooth trackpad scrolling in alt-screen TUIs, split zoom, and buffer search.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon coral">📁</div>
+          <h3>File Explorer &amp; Quick Preview</h3>
+          <p>Rooted automatically at the active project with Git status badges, cached native icons, drag-and-drop paths, and an inline file previewer.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="config">
+      <div class="section-head">
+        <div class="eyebrow">Familiar Configuration</div>
+        <h2>Configure once in Ghostty syntax.</h2>
+        <p>Edit in the 7-section native Settings window (<code>⌘,</code>) or directly in <code>~/.config/squad/config</code>.</p>
+      </div>
+
+      <div class="split-grid">
+        <div class="code-card">
+          <div class="code-top">
+            <span>~/.config/squad/config</span>
+            <button class="copy-btn" data-copy="#ghostty-snippet">Copy</button>
+          </div>
+          <pre id="ghostty-snippet">theme = dark:Catppuccin Mocha,light:Catppuccin Latte
+font-family = JetBrains Mono
+font-size = 13
+cursor-style = bar
+cursor-style-blink = true
+copy-on-select = true
+scrollback-limit = 10000
+
+keybind = super+shift+s=toggle_services_view
+keybind = super+r=run_project
+keybind = super+shift+a=jump_waiting_agent
+keybind = super+shift+enter=toggle_pane_zoom</pre>
+        </div>
+
+        <div class="kbd-grid">
+          <div class="kbd-row"><span>Open / Close Services Manager</span><kbd>⌘ ⇧ S</kbd></div>
+          <div class="kbd-row"><span>Run Primary Project Server</span><kbd>⌘ R</kbd></div>
+          <div class="kbd-row"><span>Toggle Server Logs Drawer</span><kbd>⌘ ⇧ R</kbd></div>
+          <div class="kbd-row"><span>Jump to Waiting Agent</span><kbd>⌘ ⇧ A</kbd></div>
+          <div class="kbd-row"><span>Command Palette</span><kbd>⌘ ⇧ P</kbd></div>
+          <div class="kbd-row"><span>Split Right / Down</span><kbd>⌘ D / ⌘ ⇧ D</kbd></div>
+          <div class="kbd-row"><span>Zoom Active Split Pane</span><kbd>⌘ ⇧ ↩</kbd></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="install">
+      <div class="section-head">
+        <div class="eyebrow">100% Free &amp; Open Source</div>
+        <h2>Install in seconds on macOS 15+.</h2>
+        <p>MIT-licensed Swift source code, reproducible builds via Swift Package Manager, and signed GitHub Releases.</p>
+      </div>
+
+      <div class="install-grid">
+        <div class="code-card">
+          <div class="code-top">
+            <span>Build from Source (Xcode 16+)</span>
+            <button class="copy-btn" data-copy="#build-cmd">Copy</button>
+          </div>
+          <pre id="build-cmd">git clone https://github.com/turbica/squad.git
+cd squad
+./scripts/bundle.sh
+open build/Squad.app</pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-top">
+            <span>Prebuilt Release Zip (No Apple Paid Cert)</span>
+            <button class="copy-btn" data-copy="#xattr-cmd">Copy</button>
+          </div>
+          <pre id="xattr-cmd"># After moving Squad.app to /Applications:
+xattr -cr /Applications/Squad.app
+open /Applications/Squad.app</pre>
+        </div>
+      </div>
+
+      <div class="privacy-bar">
+        <h3>Local-First Privacy</h3>
+        <p>Squad has zero backend servers and collects zero telemetry. Live usage rings optionally read local <code>~/.claude/projects/</code> logs, your existing local Claude Code Keychain item, and <code>agy usage --json</code> purely on-device.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Jorge Turbica · Released under the MIT License · Independent project, not affiliated with Anthropic or Google.</div>
+      <div class="footer-links">
+        <a href="https://github.com/turbica/squad" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/turbica/squad/releases" target="_blank" rel="noreferrer">Releases</a>
+        <a href="https://github.com/turbica/squad/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

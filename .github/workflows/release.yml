@@ -1,0 +1,46 @@
+name: Release Squad.app
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run unit tests
+        run: swift test
+
+      - name: Build universal release archive
+        env:
+          SQUAD_VERSION: ${{ github.ref_name }}
+        run: |
+          VERSION="${SQUAD_VERSION#v}"
+          SQUAD_VERSION="$VERSION" ./scripts/bundle.sh --universal --zip
+          build/Squad.app/Contents/MacOS/Squad --self-test
+          cd build
+          shasum -a 256 "Squad-${VERSION}-macOS.zip" > "Squad-${VERSION}-macOS.zip.sha256"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/Squad-*-macOS.zip
+            build/Squad-*-macOS.zip.sha256
+          body: |
+            ### Squad ${{ github.ref_name }} (macOS 15+ Universal)
+
+            Ad-hoc signed open-source build (no paid Apple Developer notarization).
+
+            **First launch after unzipping:**
+            ```bash
+            xattr -cr /Applications/Squad.app
+            ```
+            Or build directly from source with `./scripts/bundle.sh`.

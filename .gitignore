@@ -1,0 +1,18 @@
+# Swift Package Manager & Xcode builds
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+*.xcuserdatad/
+*.moved-aside
+
+# macOS & Editor noise
+.DS_Store
+*.swp
+*~
+
+# Local environment & runtime secrets
+.env
+.env.*
