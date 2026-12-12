@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & Ideas (GitHub Discussions)
+    url: https://github.com/turbica/squad/discussions
+    about: Ask questions, share Ghostty configs, or discuss feature ideas with the community.
+  - name: Squad Website & Overview
+    url: https://squad.jorgeturbica.dev
+    about: Browse features, keyboard shortcuts, Ghostty configuration examples, and install steps.
