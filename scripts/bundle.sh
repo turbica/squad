@@ -40,27 +40,52 @@ else
     SWIFT_BIN="$(command -v swift)"
 fi
 
+if [ -n "${DEVELOPER_DIR:-}" ] && [ -x "$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo" ]; then
+    LIPO_BIN="$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo"
+else
+    LIPO_BIN="$(command -v lipo)"
+fi
+
 SQUAD_VERSION="${SQUAD_VERSION:-1.0.0}"
 SQUAD_BUNDLE_ID="${SQUAD_BUNDLE_ID:-dev.jorgeturbica.squad}"
 
-ARCH_ARGS=()
-if [ "$UNIVERSAL" = true ]; then
-    ARCH_ARGS=(--arch arm64 --arch x86_64)
-fi
-
 echo "Building Squad (release ${SQUAD_VERSION})..."
 cd "$ROOT_DIR"
-"$SWIFT_BIN" build -c release --disable-sandbox ${ARCH_ARGS[@]+"${ARCH_ARGS[@]}"} --product Squad
 
-BIN_PATH="$("$SWIFT_BIN" build -c release --disable-sandbox ${ARCH_ARGS[@]+"${ARCH_ARGS[@]}"} --show-bin-path)/Squad"
-if [ ! -f "$BIN_PATH" ]; then
-    echo "Error: compiled binary not found at $BIN_PATH" >&2
-    exit 1
+if [ "$UNIVERSAL" = true ]; then
+    echo "Building arm64 slice..."
+    "$SWIFT_BIN" build -c release --disable-sandbox --arch arm64 --product Squad
+    ARM64_BIN="$("$SWIFT_BIN" build -c release --disable-sandbox --arch arm64 --show-bin-path)/Squad"
+    if [ ! -f "$ARM64_BIN" ]; then
+        echo "Error: arm64 binary not found at $ARM64_BIN" >&2
+        exit 1
+    fi
+
+    echo "Building x86_64 slice..."
+    "$SWIFT_BIN" build -c release --disable-sandbox --arch x86_64 --product Squad
+    X86_64_BIN="$("$SWIFT_BIN" build -c release --disable-sandbox --arch x86_64 --show-bin-path)/Squad"
+    if [ ! -f "$X86_64_BIN" ]; then
+        echo "Error: x86_64 binary not found at $X86_64_BIN" >&2
+        exit 1
+    fi
+
+    rm -rf "$APP_DIR" "$ICONSET_DIR"
+    mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
+    "$LIPO_BIN" -create "$ARM64_BIN" "$X86_64_BIN" -output "$MACOS_DIR/Squad"
+    "$LIPO_BIN" -info "$MACOS_DIR/Squad"
+else
+    "$SWIFT_BIN" build -c release --disable-sandbox --product Squad
+
+    BIN_PATH="$("$SWIFT_BIN" build -c release --disable-sandbox --show-bin-path)/Squad"
+    if [ ! -f "$BIN_PATH" ]; then
+        echo "Error: compiled binary not found at $BIN_PATH" >&2
+        exit 1
+    fi
+
+    rm -rf "$APP_DIR" "$ICONSET_DIR"
+    mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
+    cp "$BIN_PATH" "$MACOS_DIR/Squad"
 fi
-
-rm -rf "$APP_DIR" "$ICONSET_DIR"
-mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
-cp "$BIN_PATH" "$MACOS_DIR/Squad"
 chmod +x "$MACOS_DIR/Squad"
 
 echo "Generating AppIcon.icns..."
